@@ -219,7 +219,7 @@
     "jon-rahm": {
       "date": "Nov 2026",
       "name": "Jon Rahm",
-      "note": "LIV Golf shut down in Nov 2026. Former LIV players are barred from regular PGA Tour events until a one-year ban from their last LIV start runs out (likely around Aug 2027). The Tour is due to discuss Rahm's possible reinstatement in early December, though its CEO says no new return program is planned; he has DP World Tour status for 2027 and can play the majors.",
+      "note": "LIV Golf shut down in Nov 2026. Former LIV players are barred from regular PGA Tour events until a one-year ban from their last LIV start runs out (likely around Aug 2027). A Tour meeting in the first week of December could take up his possible return, though other reports say no decision is expected before January; he has DP World Tour status for 2027 and can play the majors.",
       "status": "majors"
     },
     "jose-luis-ballester": {
@@ -372,6 +372,12 @@
       "note": "Won a record-tying eighth Race to Dubai title after finishing runner-up at the DP World Tour Championship.",
       "status": "hot"
     },
+    "russell-henley": {
+      "date": "Nov 2026",
+      "name": "Russell Henley",
+      "note": "Withdrew from this week's Hero World Challenge and was replaced by Michael Brennan; no reason was announced.",
+      "status": "note"
+    },
     "sebastian-munoz": {
       "date": "Nov 2026",
       "name": "Sebastian Munoz",
@@ -399,7 +405,7 @@
     "tiger-woods": {
       "date": "Nov 2026",
       "name": "Tiger Woods",
-      "note": "Has committed to play his Hero World Challenge in December, his first competitive start in two years.",
+      "note": "In the field at this week's Hero World Challenge, his first competitive start in about two years. DraftKings lists him as the longest shot in the 20-man field.",
       "status": "note"
     },
     "tom-mckibbin": {
@@ -439,5 +445,5 @@
       "status": "nopga"
     }
   },
-  "updatedAt": 1795642076462
+  "updatedAt": 1796074091986
 }
