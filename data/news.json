@@ -67,9 +67,9 @@
       "status": "note"
     },
     "bryson-dechambeau": {
-      "date": "Nov 2026",
+      "date": "Dec 2026",
       "name": "Bryson DeChambeau",
-      "note": "LIV Golf shut down in Nov 2026, and former LIV players are barred from regular PGA Tour events until their one-year ban runs out (likely around Aug 2027). He has signed on as a full-time DP World Tour member for 2027 and is exempt for the majors, so he counts only in majors for now.",
+      "note": "LIV Golf shut down in Nov 2026, and former LIV players are barred from regular PGA Tour events until their one-year ban runs out (likely around Aug 2027). He is a full-time DP World Tour member for 2027, is playing the Nedbank Golf Challenge this week, and is exempt for the majors.",
       "status": "majors"
     },
     "bubba-watson": {
@@ -403,9 +403,9 @@
       "status": "nopga"
     },
     "tiger-woods": {
-      "date": "Nov 2026",
+      "date": "Dec 2026",
       "name": "Tiger Woods",
-      "note": "In the field at this week's Hero World Challenge, his first competitive start in about two years. DraftKings lists him as the longest shot in the 20-man field.",
+      "note": "Makes his first competitive start in about two years at this week's Hero World Challenge, saying his lower-body mobility has improved after back and Achilles procedures. He hinted he and Charlie may skip the PNC Championship, possibly in jest.",
       "status": "note"
     },
     "tom-mckibbin": {
@@ -445,5 +445,5 @@
       "status": "nopga"
     }
   },
-  "updatedAt": 1796074091986
+  "updatedAt": 1796160496626
 }
