@@ -920,13 +920,12 @@ function render(){
     ${inApp?`<div class="notice" style="margin:8px 0 14px"><b>Open this page in ${/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari':'Chrome'} to sign in with Google.</b><br><span class="small">You opened the link inside ${esc(inApp)}, and Google sign-in doesn't work there. Tap the <b>•••</b> or share button and choose <b>Open in browser</b>, or copy the link and paste it into ${/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari':'Chrome'}.</span><div style="margin-top:8px"><button class="ghost sm" data-a="copyLink">Copy link</button></div></div>`:''}
     <p>Sign in with the account your commissioner added to your team.</p>
     <button data-a="signIn" style="margin-top:6px;width:100%">Sign in with Google</button>
-    ${useGsi()?`<div class="small muted" style="text-align:center;margin:12px 0 6px">Got a “missing initial state” error? Try this Google button instead:</div><div id="gsiBtn" style="min-height:44px;display:flex;justify-content:center"></div>`:''}
-    <div class="small muted" style="text-align:center;margin:14px 0 8px">— or use your email —</div>
+    <div class="small muted" style="text-align:center;margin:14px 0 8px">— Google not working? Use your email —</div>
     <input id="liEmail" type="email" placeholder="Email your commissioner added" autocomplete="email" style="width:100%;margin-bottom:8px">
     <input id="liPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:100%;margin-bottom:8px">
     <div class="row" style="gap:6px"><button class="ghost" data-a="emailIn" style="flex:1">Sign in</button><button class="ghost" data-a="emailUp" style="flex:1">Create account</button></div>
     <div style="margin-top:8px"><a href="#" data-a="emailReset" class="small">Forgot password?</a></div>
-    <div id="liMsg" class="small" style="margin-top:8px;color:#b3261e"></div></div>`;if(useGsi())mountGsi();return;}
+    <div id="liMsg" class="small" style="margin-top:8px;color:#b3261e"></div></div>`;return;}
   if(!S.ready){m.innerHTML=`<div class="empty">${S.slow?"The league data can't be reached yet — still trying…":'Loading league…'}</div>`;return;}
   if(S.err&&!S.settings){m.innerHTML=`<div class="card empty">${esc(S.err)}</div>`;return;}
   if(!S.settings){m.innerHTML=isComm?importCard()+'<div class="small muted" style="text-align:center;margin:8px">— or start a brand-new league —</div>'+viewWizard():`<div class="card empty"><h2>League not set up yet</h2><p>Your commissioner hasn't created the league. Check back soon.</p></div>`;bind();return;}
