@@ -2080,7 +2080,10 @@ const ACTIONS={
     try{await AUTH.signInWithPopup(pr);location.reload();}
     catch(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
       if(inAppBrowser()){liMsg('Google sign-in is blocked inside this app. Open the page in your browser, or use email below.');return;}
-      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await AUTH.signInWithRedirect(pr);}catch(e2){liMsg('Sign-in failed: '+(e2.message||c));}return;}
+      const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){
+        if(ios){liMsg('Your browser blocked the Google sign-in window. Allow pop-ups for this site (Chrome: Settings → Content Settings → Block Pop-ups off; Safari: Settings → Safari → Block Pop-ups off) and tap the button again, or use email below.');return;}
+        try{await AUTH.signInWithRedirect(pr);}catch(e2){liMsg('Sign-in failed: '+(e2.message||c));}return;}
       liMsg('Google sign-in failed ('+(c||e.message)+'). Try opening the page in Safari or Chrome, or use email below.');}},
   async emailIn(){const em=($('#liEmail')?.value||'').trim(),pw=$('#liPass')?.value||'';if(!em||!pw){liMsg('Enter your email and password.');return;}
     try{await AUTH.signInWithEmailAndPassword(em,pw);location.reload();}catch(e){const c=e.code||'';liMsg(/user-not-found|invalid-credential|invalid-login/.test(c)?'No account with that email and password. New here? Tap Create account.':/wrong-password/.test(c)?'Wrong password. Tap Forgot password to reset it.':/too-many/.test(c)?'Too many tries. Wait a minute and try again.':'Sign-in failed: '+(e.message||c));}},
