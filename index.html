@@ -806,6 +806,9 @@ async function livePoll(){
 }
 function startLive(){if(LIVE.timer)return;loadHoles();setInterval(loadHoles,10*60*1000);livePoll();LIVE.timer=setInterval(livePoll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePoll();});}
 
+
+function inAppBrowser(){const u=navigator.userAgent||'';if(/GSA\//.test(u))return 'the Google/Gmail app';if(/FBAN|FBAV|FB_IAB/.test(u))return 'Facebook';if(/Instagram/.test(u))return 'Instagram';if(/Line\//.test(u))return 'Line';if(/Snapchat/.test(u))return 'Snapchat';if(/LinkedInApp/.test(u))return 'LinkedIn';if(/Twitter|TwitterAndroid/.test(u))return 'X';if(/; wv\)/.test(u))return 'an app';if(/iPhone|iPad|iPod/.test(u)&&!/Safari\//.test(u)&&!/CriOS|FxiOS|EdgiOS/.test(u))return 'an app';return '';}
+function liMsg(t){const e=document.getElementById('liMsg');if(e)e.textContent=t;else toast(t);}
 async function init(){
   render();
   loadTimer=setTimeout(()=>{if(!S.ready){S.slow=true;render();}},10000);
@@ -815,6 +818,7 @@ async function init(){
   AUTH=firebase.auth();
   const u=await new Promise(res=>{const off=AUTH.onAuthStateChanged(x=>{off();res(x);});});
   if(!u){clearTimeout(loadTimer);S.noDb=true;render();AUTH.onAuthStateChanged(x=>{if(x)location.reload();});return;}
+  if(!u.emailVerified&&(u.providerData||[]).some(p=>p.providerId==='password')){clearTimeout(loadTimer);S.verify=u.email||'your email';render();return;}
   db=firebase.firestore();
   user={id:async()=>u.uid,me:async()=>({email:u.email,name:u.displayName}),can:async()=>true,
     isOwner:async()=>{try{const a=await db.doc('league/admins').get();if(!a.exists){await db.doc('league/admins').set({uids:[u.uid],emails:[(u.email||'').toLowerCase()],createdAt:Date.now()});return true;}return (a.data().uids||[]).includes(u.uid);}catch(e){return false;}}};
@@ -897,7 +901,17 @@ function render(){
   $('#tabs').innerHTML=main.map(([k,l])=>k==='players'?ddH('Players','free-agents',PM,pmKeys):k==='league'?ddH('League','settings',LM,lmKeys):k==='opp'?oppH():`<a href="#${k}" class="${k===tab?'on':''}">${l}</a>`).join('');
   const m=$('#main');
   if(S.noCfg){m.innerHTML=`<div class="card empty"><h2>Almost ready</h2><p>This league site hasn't been connected to its database yet.</p></div>`;return;}
-  if(S.noDb){m.innerHTML=`<div class="card empty" style="max-width:460px;margin:40px auto"><h2>Fairway Fantasy League</h2><p>Sign in with the Google account your commissioner added to your team.</p><button data-a="signIn" style="margin-top:10px">Sign in with Google</button></div>`;return;}
+  if(S.verify){m.innerHTML=`<div class="card empty" style="max-width:460px;margin:40px auto;text-align:left"><h2>Check your email</h2><p>We sent a verification link to <b>${esc(S.verify)}</b>. Tap it, then come back and press the button below. (Check spam if you don't see it.)</p><div class="row" style="gap:6px;margin-top:10px"><button data-a="checkVerify">I've verified</button><button class="ghost" data-a="resendVerify">Resend email</button><button class="ghost" data-a="signOutV">Use a different account</button></div><div id="liMsg" class="small" style="margin-top:8px;color:#b3261e"></div></div>`;return;}
+  if(S.noDb){const inApp=inAppBrowser();m.innerHTML=`<div class="card empty" style="max-width:460px;margin:40px auto;text-align:left"><h2>Fairway Fantasy League</h2>
+    ${inApp?`<div class="notice" style="margin:8px 0 14px"><b>Open this page in ${/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari':'Chrome'} to sign in with Google.</b><br><span class="small">You opened the link inside ${esc(inApp)}, and Google sign-in doesn't work there. Tap the <b>•••</b> or share button and choose <b>Open in browser</b>, or copy the link and paste it into ${/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari':'Chrome'}.</span><div style="margin-top:8px"><button class="ghost sm" data-a="copyLink">Copy link</button></div></div>`:''}
+    <p>Sign in with the account your commissioner added to your team.</p>
+    <button data-a="signIn" style="margin-top:6px;width:100%">Sign in with Google</button>
+    <div class="small muted" style="text-align:center;margin:14px 0 8px">— or use your email —</div>
+    <input id="liEmail" type="email" placeholder="Email your commissioner added" autocomplete="email" style="width:100%;margin-bottom:8px">
+    <input id="liPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:100%;margin-bottom:8px">
+    <div class="row" style="gap:6px"><button class="ghost" data-a="emailIn" style="flex:1">Sign in</button><button class="ghost" data-a="emailUp" style="flex:1">Create account</button></div>
+    <div style="margin-top:8px"><a href="#" data-a="emailReset" class="small">Forgot password?</a></div>
+    <div id="liMsg" class="small" style="margin-top:8px;color:#b3261e"></div></div>`;return;}
   if(!S.ready){m.innerHTML=`<div class="empty">${S.slow?"The league data can't be reached yet — still trying…":'Loading league…'}</div>`;return;}
   if(S.err&&!S.settings){m.innerHTML=`<div class="card empty">${esc(S.err)}</div>`;return;}
   if(!S.settings){m.innerHTML=isComm?importCard()+'<div class="small muted" style="text-align:center;margin:8px">— or start a brand-new league —</div>'+viewWizard():`<div class="card empty"><h2>League not set up yet</h2><p>Your commissioner hasn't created the league. Check back soon.</p></div>`;bind();return;}
@@ -2062,7 +2076,22 @@ const ACTIONS={
       for(const o of Object.values(S.trades))if(o.id!==id&&['proposed','accepted'].includes(o.status)&&[...(o.give||[]),...(o.get||[])].some(n=>moved.has(slug(n))))await db.doc('trades/'+o.id).update({status:'void'});
       setTimeout(sweepClaims,800);
     },'Trade processed — players have moved');},
-  async signIn(){try{const pr=new firebase.auth.GoogleAuthProvider();await AUTH.signInWithPopup(pr);location.reload();}catch(e){try{await AUTH.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}catch(e2){toast('Sign-in failed: '+(e2.message||e.message));}}},
+  async signIn(){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+    try{await AUTH.signInWithPopup(pr);location.reload();}
+    catch(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+      if(inAppBrowser()){liMsg('Google sign-in is blocked inside this app. Open the page in your browser, or use email below.');return;}
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await AUTH.signInWithRedirect(pr);}catch(e2){liMsg('Sign-in failed: '+(e2.message||c));}return;}
+      liMsg('Google sign-in failed ('+(c||e.message)+'). Try opening the page in Safari or Chrome, or use email below.');}},
+  async emailIn(){const em=($('#liEmail')?.value||'').trim(),pw=$('#liPass')?.value||'';if(!em||!pw){liMsg('Enter your email and password.');return;}
+    try{await AUTH.signInWithEmailAndPassword(em,pw);location.reload();}catch(e){const c=e.code||'';liMsg(/user-not-found|invalid-credential|invalid-login/.test(c)?'No account with that email and password. New here? Tap Create account.':/wrong-password/.test(c)?'Wrong password. Tap Forgot password to reset it.':/too-many/.test(c)?'Too many tries. Wait a minute and try again.':'Sign-in failed: '+(e.message||c));}},
+  async emailUp(){const em=($('#liEmail')?.value||'').trim(),pw=$('#liPass')?.value||'';if(!em||pw.length<6){liMsg('Enter the email your commissioner added and a password of 6+ characters.');return;}
+    try{const cr=await AUTH.createUserWithEmailAndPassword(em,pw);try{await cr.user.sendEmailVerification({url:location.href.split('#')[0]});}catch(e){}location.reload();}catch(e){const c=e.code||'';liMsg(/email-already-in-use/.test(c)?'That email already has an account. Tap Sign in (or Forgot password). If you used Google before, use Sign in with Google.':/weak-password/.test(c)?'Use a longer password (6+ characters).':/invalid-email/.test(c)?'That email doesn\'t look right.':/operation-not-allowed/.test(c)?'Email sign-in isn\'t turned on yet. Ask your commissioner.':'Couldn\'t create account: '+(e.message||c));}},
+  async emailReset(){const em=($('#liEmail')?.value||'').trim();if(!em){liMsg('Type your email above first.');return;}
+    try{await AUTH.sendPasswordResetEmail(em);liMsg('Password reset email sent to '+em+'. Check your inbox (and spam).');}catch(e){liMsg('Couldn\'t send reset email: '+(e.message||e.code));}},
+  async checkVerify(){try{await AUTH.currentUser.reload();if(AUTH.currentUser.emailVerified)location.reload();else liMsg('Not verified yet. Tap the link in the email first.');}catch(e){liMsg(e.message||'Try again');}},
+  async resendVerify(){try{await AUTH.currentUser.sendEmailVerification({url:location.href.split('#')[0]});liMsg('Sent again — check your inbox and spam.');}catch(e){liMsg(/too-many/.test(e.code||'')?'Already sent recently. Wait a minute and try again.':(e.message||'Try again'));}},
+  async signOutV(){await AUTH.signOut();location.reload();},
+  async copyLink(){try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied — paste it into your browser');}catch(e){prompt('Copy this link:',location.href.split('#')[0]);}},
   async signOut(){await AUTH.signOut();location.reload();},
   faOwn(el,id){UI.faOwn=id;UI.faLimit=150;render();},
   faMode(el,id){UI.faAll=id==='all';UI.faLimit=150;render();},
@@ -2185,7 +2214,7 @@ const ACTIONS={
   invite(el,id){
     const t=S.teams[id],s=ST(),url=s.leagueUrl||(location.origin+location.pathname);
     const subj=`You're in! ${s.name} — Fantasy Golf`;
-    const body=`Hey!\n\nYou're the owner of "${t.name}" in our ${s.name} fantasy golf league.\n\n1. Open the league: ${url}\n2. Click "Sign in with Google" using this account: ${t.email}\n3. Your team links automatically. Use My Team to set lineups, and the Draft tab when you're on the clock.\n\nRules: ${ROSTER()}-round snake draft. Start ${STARTERS()} golfers each tournament — your best ${COUNT()} scores count. Lowest team score wins the week. Points by finish: ${(s.defaultPoints||[]).join(', ')} (majors double). There's an MVP race for the best golfers too.\n\nSee you on the first tee.`;
+    const body=`Hey!\n\nYou're the owner of "${t.name}" in our ${s.name} fantasy golf league.\n\n1. Open the league: ${url}\n2. Open it in Safari or Chrome (not inside Gmail or Messages), then tap "Sign in with Google" using ${t.email}. No Google account? Use "Create account" with that same email.\n3. Your team links automatically. Use My Team to set lineups, and the Draft tab when you're on the clock.\n\nRules: ${ROSTER()}-round snake draft. Start ${STARTERS()} golfers each tournament — your best ${COUNT()} scores count. Lowest team score wins the week. Points by finish: ${(s.defaultPoints||[]).join(', ')} (majors double). There's an MVP race for the best golfers too.\n\nSee you on the first tee.`;
     const mailto=`mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     modal(`<h3>Invite ${esc(t.name)}</h3><p class="small muted">To: <b>${esc(t.email)}</b> · Subject: ${esc(subj)}</p><pre class="msg">${esc(body)}</pre>
       <p class="small muted">They need a Google account with this email to sign in.</p>
